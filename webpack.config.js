@@ -1,67 +1,39 @@
 const path = require("path");
-const webpack = require('webpack');
 const HtmlWebPackPlugin = require("html-webpack-plugin");
+
 module.exports = {
-    target: 'node',
-    entry: [path.resolve(__dirname,'src','index.jsx'),
-            path.resolve(__dirname,'src','comps','Layout.jsx')
-            ],
+    target: 'web',
+    entry: path.resolve(__dirname, 'src', 'index.jsx'),
     output: {
-        path: path.resolve(__dirname, "src"),
+        path: path.resolve(__dirname, "dist"),
         filename: "bundle.js",
-        publicPath: 'src'
+        publicPath: '/',
+        clean: true
     },
     module: {
         rules: [
-          {
-            test: /\.(js|jsx)$/,
-            exclude: /node_modules/,
-            use: {
-              loader: "babel-loader"
-            }
-          },
-          {
-            test: /\.css$/,
-            exclude: /node_modules/,
-            use: [
-            { loader: 'style-loader' },
-            { loader: 'css-loader' }
-       ]
-      },
-      {
-        test: /\.html$/,
-        use: [
-          {
-            loader: "html-loader"
-          }
-        ]
-      },
-      {
-        test: /\.(png|jp(e*)g|svg|gif)$/,
-        use: [
-          {
-            loader: 'file-loader',
-            options: {
-              name: 'assets/[hash]-[name].[ext]',
+            {
+                test: /\.(js|jsx)$/,
+                exclude: /node_modules/,
+                use: {
+                    loader: "babel-loader"
+                }
             },
-          },
-        ]
-      }
+            {
+                test: /\.css$/,
+                use: ['style-loader', 'css-loader']
+            }
         ]
     },
-    mode: "development",
+    mode: 'production',
     resolve: {
-        extensions: ['*', '.js', '.jsx']
+        extensions: ['.js', '.jsx']
     },
     plugins: [
-        new webpack.HotModuleReplacementPlugin({
-      template: "./src/js/index.html",
-      filename: "./index.html"
-    })
-    ],
-    devServer: {
-        contentBase: "./src/js",
-        hot: true,
-        historyApiFallback: true
-    }
+        new HtmlWebPackPlugin({
+            template: path.resolve(__dirname, 'src', 'index.html'),
+            filename: 'index.html',
+            inject: 'body'
+        })
+    ]
 };
